@@ -1,0 +1,38 @@
+[Unit]
+Description=1C Cluster {{ cluster.name }}
+Requires=network.target
+
+[Service]
+
+Environment=SRV1CV8_KEYTAB={{ onec_install_dir }}/usr1cv8.keytab
+Environment=SRV1CV8_PORT={{ cluster.agent_port }}
+Environment=SRV1CV8_REGPORT={{ cluster.regport }}
+Environment=SRV1CV8_RANGE={{ cluster.range }}
+
+Environment=SRV1CV8_DEBUG=-debug
+Environment=SRV1CV8_DATA=/home/usr1cv8/.1cv8/1C/1cv8/srvinfo_{{ cluster.agent_port }}
+
+Environment=SRV1CV8_SECLEV=0
+Environment=SRV1CV8_PINGPERIOD=1000
+Environment=SRV1CV8_PINGTIMEOUT=5000
+
+Type=simple
+
+User=usr1cv8
+Group=grp1cv8
+
+ExecStart={{ onec_install_dir }}/ragent \
+    -d ${SRV1CV8_DATA} \
+    -port ${SRV1CV8_PORT} \
+    -regport ${SRV1CV8_REGPORT} \
+    -range ${SRV1CV8_RANGE} \
+    -seclev ${SRV1CV8_SECLEV} \
+    -pingPeriod ${SRV1CV8_PINGPERIOD} \
+    -pingTimeout ${SRV1CV8_PINGTIMEOUT} \
+    $SRV1CV8_DEBUG
+
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target

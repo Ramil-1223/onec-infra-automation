@@ -1,0 +1,23 @@
+- name: Deploy ras units
+  template:
+    src: ras.service.j2
+    dest: "/etc/systemd/system/ras_{{ ras.ras_port }}.service"
+    mode: "0644"
+  register: ras_unit
+  notify:
+    - systemd_reload
+
+- name: Enable and start ras
+  systemd:
+    name: "ras_{{ ras.ras_port }}"
+    enabled: true
+    state: started
+
+- name: Apply handlers
+  meta: flush_handlers
+
+- name: Restart RAS after unit change
+  systemd:
+    name: "ras_{{ ras.ras_port }}"
+    state: restarted
+  when: ras_unit.changed

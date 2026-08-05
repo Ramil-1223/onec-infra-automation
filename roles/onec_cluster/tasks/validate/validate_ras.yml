@@ -1,0 +1,23 @@
+- name: Validate unique ras_port values
+  assert:
+    that:
+      - (onec_ras | map(attribute='ras_port') | list | length)
+        ==
+        (onec_ras | map(attribute='ras_port') | list | unique | length)
+    fail_msg: "Duplicate ras_port values detected."
+
+- name: Validate unique monitor_port values
+  assert:
+    that:
+      - (onec_ras | map(attribute='monitor_port') | list | length)
+        ==
+        (onec_ras | map(attribute='monitor_port') | list | unique | length)
+    fail_msg: "Duplicate monitor_port values detected."
+
+- name: Validate unique cluster_address values
+  assert:
+    that:
+      - (onec_ras | map(attribute='cluster_address') | list | length)
+        ==
+        (onec_ras | map(attribute='cluster_address') | list | unique | length)
+    fail_msg: "Duplicate cluster_address values detected."

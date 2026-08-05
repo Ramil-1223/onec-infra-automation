@@ -1,0 +1,6 @@
+- name: Deploy 1C clusters
+  hosts: onec_servers
+  become: true
+
+  roles:
+    - onec_cluster

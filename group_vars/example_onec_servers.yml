@@ -1,0 +1,41 @@
+onec_version: "8.3.x.x"
+onec_install_dir: "/opt/1cv8/x86_64/{{ onec_version }}"
+
+onec_clusters:
+  - name: prod
+    state: present
+    agent_port: 1540
+    regport: 1541
+    range: "1560:1591"
+
+  - name: test
+    state: present
+    agent_port: 2540
+    regport: 2541
+    range: "2560:2591"
+
+  - name: dev
+    state: present
+    agent_port: 3540
+    regport: 3541
+    range: "3560:3591"
+
+
+onec_ras:
+  - name: prod
+    state: present
+    ras_port: 1545
+    monitor_port: 1555
+    cluster_address: "localhost:1540"
+
+  - name: test
+    state: present
+    ras_port: 2545
+    monitor_port: 7555
+    cluster_address: "localhost:2540"
+
+  - name: dev
+    state: present
+    ras_port: 3545
+    monitor_port: 3555
+    cluster_address: "localhost:3540"

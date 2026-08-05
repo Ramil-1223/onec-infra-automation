@@ -1,0 +1,26 @@
+- name: Deploy cluster unit files
+  template:
+    src: srv1cv8.service.j2
+    dest: "/etc/systemd/system/srv1cv8_{{ cluster.regport }}.service"
+    owner: root
+    group: root
+    mode: "0644"
+  register: cluster_unit
+  notify:
+    - systemd_reload
+
+- name: Enable and start clusters
+  systemd:
+    name: "srv1cv8_{{ cluster.regport }}"
+    enabled: true
+    state: started
+
+- name: Apply handlers
+  meta: flush_handlers
+
+
+- name: Restart Cluster after unit change
+  systemd:
+    name: "srv1cv8_{{ cluster.regport }}"
+    state: restarted
+  when: cluster_unit.changed

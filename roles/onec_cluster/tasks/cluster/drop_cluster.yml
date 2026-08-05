@@ -1,0 +1,13 @@
+- name: Stop cluster service
+  systemd:
+    name: "srv1cv8_{{ cluster.regport }}"
+    state: stopped
+    enabled: false
+  ignore_errors: true
+
+- name: Remove cluster unit file
+  file:
+    path: "/etc/systemd/system/srv1cv8_{{ cluster.regport }}.service"
+    state: absent
+  notify:
+    - systemd_reload

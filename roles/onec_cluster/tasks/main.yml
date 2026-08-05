@@ -1,0 +1,56 @@
+- name: Validate role configuration
+  import_tasks: validate/validate.yml
+  tags:
+    - always
+
+- name: Create 1С clusters
+  include_tasks:
+    file: cluster/create_cluster.yml
+    apply:
+      tags:
+        - cluster
+  loop: "{{ onec_clusters }}"
+  loop_control:
+    loop_var: cluster
+  when: cluster.state == "present"
+  tags:
+    - cluster
+
+- name: Remove 1С clusters
+  include_tasks:
+    file: cluster/drop_cluster.yml
+    apply:
+      tags:
+        - cluster
+  loop: "{{ onec_clusters }}"
+  loop_control:
+    loop_var: cluster
+  when: cluster.state == "absent"
+  tags:
+    - cluster
+
+- name: Create RAS
+  include_tasks:
+    file: ras/create_ras.yml
+    apply:
+      tags:
+        - ras
+  loop: "{{ onec_ras }}"
+  loop_control:
+    loop_var: ras
+  when: ras.state == "present"
+  tags:
+    - ras
+
+- name: Remove RAS
+  include_tasks:
+    file: ras/drop_ras.yml
+    apply:
+      tags:
+        - ras
+  loop: "{{ onec_ras }}"
+  loop_control:
+    loop_var: ras
+  when: ras.state == "absent"
+  tags:
+    - ras

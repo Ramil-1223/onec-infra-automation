@@ -1,0 +1,6 @@
+- name: Validate clusters
+  import_tasks: validate_cluster.yml
+
+
+- name: Validate RAS
+  import_tasks: validate_ras.yml

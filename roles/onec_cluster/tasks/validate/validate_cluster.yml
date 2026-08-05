@@ -1,0 +1,23 @@
+- name: Validate unique regport values
+  assert:
+    that:
+      - (onec_clusters | map(attribute='regport') | list | length)
+        ==
+        (onec_clusters | map(attribute='regport') | list | unique | length)
+    fail_msg: "Duplicate regport values detected."
+
+- name: Validate unique agent_port values
+  assert:
+    that:
+      - (onec_clusters | map(attribute='agent_port') | list | length)
+        ==
+        (onec_clusters | map(attribute='agent_port') | list | unique | length)
+    fail_msg: "Duplicate agent_port values detected."
+
+- name: Validate unique range values
+  assert:
+    that:
+      - (onec_clusters | map(attribute='range') | list | length)
+        ==
+        (onec_clusters | map(attribute='range') | list | unique | length)
+    fail_msg: "Duplicate range values detected."

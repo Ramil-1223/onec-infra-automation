@@ -1,0 +1,77 @@
+# =========================
+# Ansible
+# =========================
+
+# Retry files after failed playbook runs
+*.retry
+
+# Ansible vault passwords
+.vault_pass
+vault_password.txt
+*.vault
+
+# =========================
+# Python
+# =========================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+
+# =========================
+# IDE
+# =========================
+
+.vscode/
+.idea/
+
+*.swp
+*.swo
+
+
+# =========================
+# OS
+# =========================
+
+.DS_Store
+Thumbs.db
+
+
+# =========================
+# Logs
+# =========================
+
+*.log
+
+
+# =========================
+# Secrets
+# =========================
+
+# Local inventory with real hosts
+inventory/hosts.ini
+
+# Private variables
+group_vars/onec_servers.yml
+
+
+# =========================
+# Molecule
+# =========================
+
+.molecule/
+
+
+# =========================
+# Temporary files
+# =========================
+
+*.tmp
+*.bak
+*~
