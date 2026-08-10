@@ -58,7 +58,8 @@ Thumbs.db
 inventory/hosts.ini
 
 # Private variables
-group_vars/onec_servers.yml
+group_vars/onec_servers/vars.yml
+group_vars/onec_servers/vault.yml
 
 
 # =========================
@@ -75,3 +76,9 @@ group_vars/onec_servers.yml
 *.tmp
 *.bak
 *~
+
+# =========================
+# Other files
+# =========================
+
+.download

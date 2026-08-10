@@ -3,6 +3,15 @@
   tags:
     - always
 
+- name: Download 1C platform
+  include_tasks:
+    file: download/download_platform.yml
+    apply:
+      tags:
+        - download
+  tags:
+    - download
+
 - name: Create 1С clusters
   include_tasks:
     file: cluster/create_cluster.yml

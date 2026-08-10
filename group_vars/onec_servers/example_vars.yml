@@ -1,5 +1,4 @@
-onec_version: "8.3.x.x"
-onec_install_dir: "/opt/1cv8/x86_64/{{ onec_version }}"
+onec_platform_version: "8.3.27.2074"
 
 onec_clusters:
   - name: prod

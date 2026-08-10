@@ -1,0 +1,9 @@
+onec_platform_install_dir: "/opt/1cv8/x86_64"
+
+onec_download_dir: "{{ playbook_dir }}/.downloads/onec"
+
+onec_downloader_dir: "{{ playbook_dir }}/tools/onec_downloader"
+
+onec_downloader_python: "{{ onec_downloader_dir }}/.venv/bin/python"
+
+onec_downloader_script: "{{ onec_downloader_dir }}/download_platform.py"

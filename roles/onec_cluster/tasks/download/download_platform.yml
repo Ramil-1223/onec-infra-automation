@@ -1,0 +1,52 @@
+- name: Check installed 1C platform
+  stat:
+    path: "{{ onec_platform_install_dir }}/{{ onec_platform_version }}"
+  register: onec_platform_installed
+
+- name: Check platform archive on Ansible controller
+  stat:
+    path: "{{ onec_download_dir }}/server64_{{ onec_platform_version }}.zip"
+  delegate_to: localhost
+  become: false
+  register: onec_platform_archive
+
+- name: Create platform download directory
+  file:
+    path: "{{ onec_download_dir }}"
+    state: directory
+    mode: "0755"
+  delegate_to: localhost
+  become: false
+  when:
+    - not onec_platform_installed.stat.exists
+    - not onec_platform_archive.stat.exists
+
+- name: Download 1C platform
+  command:
+    cmd: >
+      {{ onec_downloader_python }}
+      {{ onec_downloader_script }}
+      --version {{ onec_platform_version }}
+      --output {{ onec_download_dir }}
+  delegate_to: localhost
+  become: false
+  environment:
+    ONEC_USERNAME: "{{ onec_release_username }}"
+    ONEC_PASSWORD: "{{ onec_release_password }}"
+  when:
+    - not onec_platform_installed.stat.exists
+    - not onec_platform_archive.stat.exists
+  register: onec_download_result
+
+- name: Report platform download status
+  debug:
+    msg: "1C platform {{ onec_platform_version }} is already installed"
+  when:
+    - onec_platform_installed.stat.exists
+
+- name: Report archive status
+  debug:
+    msg: "1C platform {{ onec_platform_version }} archive already exists"
+  when:
+    - not onec_platform_installed.stat.exists
+    - onec_platform_archive.stat.exists
