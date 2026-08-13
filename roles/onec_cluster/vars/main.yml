@@ -1,5 +1,3 @@
-onec_platform_install_dir: "/opt/1cv8/x86_64"
-
 onec_download_dir: "{{ playbook_dir }}/.downloads/onec"
 
 onec_downloader_dir: "{{ playbook_dir }}/tools/onec_downloader"

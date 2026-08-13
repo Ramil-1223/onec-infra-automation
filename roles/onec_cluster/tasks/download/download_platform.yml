@@ -1,17 +1,17 @@
 - name: Check installed 1C platform
-  stat:
-    path: "{{ onec_platform_install_dir }}/{{ onec_platform_version }}"
+  ansible.builtin.stat:
+    path: "{{ onec_platform.install_dir }}/{{ onec_platform.version }}"
   register: onec_platform_installed
 
 - name: Check platform archive on Ansible controller
-  stat:
-    path: "{{ onec_download_dir }}/server64_{{ onec_platform_version }}.zip"
+  ansible.builtin.stat:
+    path: "{{ onec_download_dir }}/server64_{{ onec_platform.version }}.zip"
   delegate_to: localhost
   become: false
   register: onec_platform_archive
 
 - name: Create platform download directory
-  file:
+  ansible.builtin.file:
     path: "{{ onec_download_dir }}"
     state: directory
     mode: "0755"
@@ -22,11 +22,11 @@
     - not onec_platform_archive.stat.exists
 
 - name: Download 1C platform
-  command:
+  ansible.builtin.command:
     cmd: >
       {{ onec_downloader_python }}
       {{ onec_downloader_script }}
-      --version {{ onec_platform_version }}
+      --version {{ onec_platform.version }}
       --output {{ onec_download_dir }}
   delegate_to: localhost
   become: false
@@ -38,15 +38,21 @@
     - not onec_platform_archive.stat.exists
   register: onec_download_result
 
+- name: Report platform download
+  ansible.builtin.debug:
+    msg: "{{ onec_download_result.stdout }}"
+  when:
+    - onec_download_result.changed
+
 - name: Report platform download status
-  debug:
-    msg: "1C platform {{ onec_platform_version }} is already installed"
+  ansible.builtin.debug:
+    msg: "1C platform {{ onec_platform.version }} is already installed"
   when:
     - onec_platform_installed.stat.exists
 
 - name: Report archive status
-  debug:
-    msg: "1C platform {{ onec_platform_version }} archive already exists"
+  ansible.builtin.debug:
+    msg: "1C platform {{ onec_platform.version }} archive already exists"
   when:
     - not onec_platform_installed.stat.exists
     - onec_platform_archive.stat.exists

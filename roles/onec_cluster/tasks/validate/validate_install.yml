@@ -1,0 +1,14 @@
+- name: Check required locale
+  ansible.builtin.command:
+    cmd: locale -a
+  register: locale_list
+  changed_when: false
+
+- name: Validate Russian locale
+  ansible.builtin.assert:
+    that:
+      - locale_list.stdout is search('(?i)^ru_RU[.]utf-?8$', multiline=True)
+    fail_msg: >
+      Required Russian locale is not installed.
+      Expected ru_RU.utf8 or ru_RU.UTF-8.
+    success_msg: "Russian locale is installed."

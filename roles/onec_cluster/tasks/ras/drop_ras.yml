@@ -1,12 +1,12 @@
 - name: Stop ras service
-  systemd:
+  ansible.builtin.systemd:
     name: "ras_{{ ras.ras_port }}"
     state: stopped
     enabled: false
   ignore_errors: true
 
 - name: Remove ras unit file
-  file:
+  ansible.builtin.file:
     path: "/etc/systemd/system/ras_{{ ras.ras_port }}.service"
     state: absent
   notify:

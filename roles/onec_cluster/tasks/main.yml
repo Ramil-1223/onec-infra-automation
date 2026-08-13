@@ -1,10 +1,11 @@
 - name: Validate role configuration
-  import_tasks: validate/validate.yml
+  ansible.builtin.import_tasks: 
+    file: validate/validate.yml
   tags:
     - always
 
 - name: Download 1C platform
-  include_tasks:
+  ansible.builtin.include_tasks:
     file: download/download_platform.yml
     apply:
       tags:
@@ -12,8 +13,17 @@
   tags:
     - download
 
+- name: Install 1C platform
+  ansible.builtin.include_tasks:
+    file: install/install_platform.yml
+    apply:
+      tags:
+        - install
+  tags:
+    - install
+
 - name: Create 1С clusters
-  include_tasks:
+  ansible.builtin.include_tasks:
     file: cluster/create_cluster.yml
     apply:
       tags:
@@ -26,7 +36,7 @@
     - cluster
 
 - name: Remove 1С clusters
-  include_tasks:
+  ansible.builtin.include_tasks:
     file: cluster/drop_cluster.yml
     apply:
       tags:
@@ -39,7 +49,7 @@
     - cluster
 
 - name: Create RAS
-  include_tasks:
+  ansible.builtin.include_tasks:
     file: ras/create_ras.yml
     apply:
       tags:
@@ -52,7 +62,7 @@
     - ras
 
 - name: Remove RAS
-  include_tasks:
+  ansible.builtin.include_tasks:
     file: ras/drop_ras.yml
     apply:
       tags:

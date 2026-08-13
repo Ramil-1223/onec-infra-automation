@@ -1,5 +1,5 @@
 - name: Deploy ras units
-  template:
+  ansible.builtin.template:
     src: ras.service.j2
     dest: "/etc/systemd/system/ras_{{ ras.ras_port }}.service"
     mode: "0644"
@@ -8,7 +8,7 @@
     - systemd_reload
 
 - name: Enable and start ras
-  systemd:
+  ansible.builtin.systemd:
     name: "ras_{{ ras.ras_port }}"
     enabled: true
     state: started
@@ -17,7 +17,7 @@
   meta: flush_handlers
 
 - name: Restart RAS after unit change
-  systemd:
+  ansible.builtin.systemd:
     name: "ras_{{ ras.ras_port }}"
     state: restarted
   when: ras_unit.changed

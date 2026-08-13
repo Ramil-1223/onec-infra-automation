@@ -81,4 +81,4 @@ group_vars/onec_servers/vault.yml
 # Other files
 # =========================
 
-.download
+.downloads

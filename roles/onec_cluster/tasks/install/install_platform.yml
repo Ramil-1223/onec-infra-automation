@@ -1,0 +1,157 @@
+# ============================================================
+# Check current state
+# ============================================================
+
+- name: Check installed 1C platform
+  ansible.builtin.stat:
+    path: "{{ onec_platform.install_dir }}/{{ onec_platform.version }}"
+  register: onec_platform_installed
+
+
+- name: Set platform installation requirement
+  ansible.builtin.set_fact:
+    onec_platform_install_required: "{{ not onec_platform_installed.stat.exists }}"
+
+
+# ============================================================
+# Prepare installer
+# ============================================================
+
+- name: Check 1C installer on controller
+  ansible.builtin.stat:
+    path: "{{ onec_download_dir }}/server64_{{ onec_platform.version }}.zip"
+  delegate_to: localhost
+  become: false
+  register: onec_installer_local
+  when: onec_platform_install_required
+
+- name: Fail if 1C installer is missing
+  ansible.builtin.fail:
+    msg: >
+      1C installer {{ onec_platform.version }} was not found on controller:
+      {{ onec_download_dir }}/server64_{{ onec_platform.version }}.zip
+  when: 
+    - onec_platform_install_required
+    - not onec_installer_local.stat.exists
+
+- name: Create 1C installer directory
+  ansible.builtin.file:
+    path: "{{ onec_installer_tmp_dir }}"
+    state: directory
+    mode: "0755"
+  when: onec_platform_install_required
+
+- name: Copy and unzip 1C installer to target server
+  ansible.builtin.unarchive:
+    src: "{{ onec_download_dir }}/server64_{{ onec_platform.version }}.zip"
+    dest: "{{ onec_installer_tmp_dir }}"
+    mode: "0755"
+  when: onec_platform_install_required
+
+
+# ============================================================
+# Validate extracted installer
+# ============================================================
+
+- name: Check extracted 1C installer
+  ansible.builtin.stat:
+    path: >-
+      {{ onec_installer_tmp_dir }}/setup-full-{{
+        onec_platform.version
+      }}-{{ onec_platform.architecture }}.run
+  register: onec_installer_extracted
+  when: onec_platform_install_required
+
+- name: Fail if extracted 1C installer is missing
+  ansible.builtin.fail:
+    msg: >
+      1C installer was not extracted correctly.
+
+      Expected file:
+      {{ onec_installer_tmp_dir }}/setup-full-{{
+        onec_platform.version
+      }}-{{ onec_platform.architecture }}.run
+  when:
+    - onec_platform_install_required
+    - not onec_installer_extracted.stat.exists 
+
+
+# ============================================================
+# Build installation configuration
+# ============================================================
+
+- name: Build 1C installation components
+  ansible.builtin.set_fact:
+    onec_install_components: >-
+      {{
+        (['server'] if onec_platform.install.server else [])
+        +
+        (['client_thin'] if onec_platform.install.thin_client else [])
+        +
+        (['ws'] if onec_platform.install.web_server else [])
+        +
+        (['server_admin'] if onec_platform.install.admin_tools else [])
+        +
+        (['config_storage_server'] if onec_platform.install.config_storage else [])
+        +
+        (['additional_admin_functions'] if onec_platform.install.additional_admin else [])
+        +
+        (['ru'] if onec_platform.languages.russian else [])
+      }}
+  when: onec_platform_install_required
+
+- name: Show 1C installation components
+  ansible.builtin.debug:
+    var: onec_install_components
+  when: onec_platform_install_required
+
+
+# ============================================================
+# Install 1C platform
+# ============================================================
+
+- name: Install 1C platform
+  ansible.builtin.command:
+    cmd: >
+      {{ onec_installer_tmp_dir }}/setup-full-{{ onec_platform.version }}-{{ onec_platform.architecture }}.run
+      --mode unattended
+      --unattendedmodeui none
+      --installer-language ru
+      --enable-components {{ onec_install_components | join(',') }}
+  become: true
+  when: onec_platform_install_required
+  register: onec_install_result
+
+
+# ============================================================
+# Verify installation
+# ============================================================
+
+- name: Check installed 1C platform after installation
+  ansible.builtin.stat:
+    path: "{{ onec_platform.install_dir }}/{{ onec_platform.version }}"
+  register: onec_platform_installed_after
+  when: not onec_platform_install_required
+
+- name: Verify 1C platform installation
+  ansible.builtin.assert:
+    that:
+      - onec_platform_installed_after.stat.exists
+    fail_msg: >
+      1C platform {{ onec_platform.version }} installation failed.
+    success_msg: >
+      1C platform {{ onec_platform.version }} installed successfully.
+  when: onec_platform_install_required
+
+
+# ============================================================
+# Cleanup
+# ============================================================
+
+- name: Remove 1C installer temporary files
+  ansible.builtin.file:
+    path: "{{ onec_installer_tmp_dir }}"
+    state: absent
+  when:
+    - onec_platform_install_required
+    - onec_platform_installed_after.stat.exists

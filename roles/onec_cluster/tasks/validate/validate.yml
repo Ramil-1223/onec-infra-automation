@@ -1,6 +1,9 @@
 - name: Validate clusters
-  import_tasks: validate_cluster.yml
+  ansible.builtin.import_tasks: validate_cluster.yml
 
 
 - name: Validate RAS
-  import_tasks: validate_ras.yml
+  ansible.builtin.import_tasks: validate_ras.yml
+
+- name: Validate installation configuration
+  ansible.builtin.import_tasks: validate_install.yml

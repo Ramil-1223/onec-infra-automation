@@ -1,5 +1,5 @@
 - name: Deploy cluster unit files
-  template:
+  ansible.builtin.template:
     src: srv1cv8.service.j2
     dest: "/etc/systemd/system/srv1cv8_{{ cluster.regport }}.service"
     owner: root
@@ -10,7 +10,7 @@
     - systemd_reload
 
 - name: Enable and start clusters
-  systemd:
+  ansible.builtin.systemd:
     name: "srv1cv8_{{ cluster.regport }}"
     enabled: true
     state: started
@@ -20,7 +20,7 @@
 
 
 - name: Restart Cluster after unit change
-  systemd:
+  ansible.builtin.systemd:
     name: "srv1cv8_{{ cluster.regport }}"
     state: restarted
   when: cluster_unit.changed

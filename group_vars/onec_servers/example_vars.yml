@@ -1,4 +1,22 @@
-onec_platform_version: "8.3.27.2074"
+onec_platform:
+  version: "8.3.27.2074"
+  install_dir: "/opt/1cv8/x86_64"
+  architecture: "x86_64"
+
+  install:
+    server: true
+    thin_client: false
+    web_server: false
+    admin_tools: true
+    config_storage: false
+    additional_admin: false
+
+  languages:
+    russian: true
+
+
+onec_installer_tmp_dir: "/tmp/archive_platform1c"
+
 
 onec_clusters:
   - name: prod
