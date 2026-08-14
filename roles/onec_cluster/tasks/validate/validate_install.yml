@@ -3,6 +3,7 @@
     cmd: locale -a
   register: locale_list
   changed_when: false
+  check_mode: false
 
 - name: Validate Russian locale
   ansible.builtin.assert:

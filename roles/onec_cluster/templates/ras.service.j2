@@ -13,7 +13,7 @@ Environment=RAS_PORT={{ ras.ras_port }}
 Environment=MONITOR_PORT={{ ras.monitor_port }}
 Environment=RAS_CLUSTER_ADDRESS={{ ras.cluster_address }}
 
-ExecStart={{ onec_platform.install_dir }}/{{ onec_platform.version }}/bin/ras cluster \
+ExecStart={{ onec_platform.install_dir }}/{{ onec_platform.version }}/ras cluster \
     --monitor-port=${MONITOR_PORT} \
     --port=${RAS_PORT} \
     $RAS_CLUSTER_ADDRESS

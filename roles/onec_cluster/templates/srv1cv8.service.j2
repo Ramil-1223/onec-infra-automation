@@ -4,7 +4,7 @@ Requires=network.target
 
 [Service]
 
-Environment=SRV1CV8_KEYTAB={{ onec_platform.install_dir }}/usr1cv8.keytab
+Environment=SRV1CV8_KEYTAB={{ onec_platform.install_dir }}/{{ onec_platform.version }}/usr1cv8.keytab
 Environment=SRV1CV8_PORT={{ cluster.agent_port }}
 Environment=SRV1CV8_REGPORT={{ cluster.regport }}
 Environment=SRV1CV8_RANGE={{ cluster.range }}
@@ -21,7 +21,7 @@ Type=simple
 User=usr1cv8
 Group=grp1cv8
 
-ExecStart={{ onec_platform_install.dir }}/{{ onec_platform.version }}/bin//ragent \
+ExecStart={{ onec_platform.install_dir }}/{{ onec_platform.version }}/ragent \
     -d ${SRV1CV8_DATA} \
     -port ${SRV1CV8_PORT} \
     -regport ${SRV1CV8_REGPORT} \

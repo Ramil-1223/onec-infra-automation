@@ -1,13 +1,23 @@
-- name: Stop ras service
+- name: Check RAS unit file
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/ras_{{ ras.ras_port }}.service"
+  register: ras_unit_file
+
+
+- name: Stop RAS service
   ansible.builtin.systemd:
     name: "ras_{{ ras.ras_port }}"
     state: stopped
     enabled: false
-  ignore_errors: true
+  when:
+    - ras_unit_file.stat.exists
+    - not ansible_check_mode
 
-- name: Remove ras unit file
+
+- name: Remove RAS unit file
   ansible.builtin.file:
     path: "/etc/systemd/system/ras_{{ ras.ras_port }}.service"
     state: absent
+  when: ras_unit_file.stat.exists
   notify:
     - systemd_reload

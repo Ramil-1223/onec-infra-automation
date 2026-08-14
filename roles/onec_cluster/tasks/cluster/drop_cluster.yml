@@ -1,13 +1,23 @@
+- name: Check cluster unit file
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/srv1cv8_{{ cluster.regport }}.service"
+  register: cluster_unit_file
+
+
 - name: Stop cluster service
   ansible.builtin.systemd:
     name: "srv1cv8_{{ cluster.regport }}"
     state: stopped
     enabled: false
-  ignore_errors: true
+  when:
+    - cluster_unit_file.stat.exists
+    - not ansible_check_mode
+
 
 - name: Remove cluster unit file
   ansible.builtin.file:
     path: "/etc/systemd/system/srv1cv8_{{ cluster.regport }}.service"
     state: absent
+  when: cluster_unit_file.stat.exists
   notify:
     - systemd_reload

@@ -1,23 +1,29 @@
-- name: Deploy ras units
+- name: Deploy RAS unit file
   ansible.builtin.template:
     src: ras.service.j2
     dest: "/etc/systemd/system/ras_{{ ras.ras_port }}.service"
+    owner: root
+    group: root
     mode: "0644"
   register: ras_unit
   notify:
     - systemd_reload
 
-- name: Enable and start ras
+
+- name: Check RAS unit file
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/ras_{{ ras.ras_port }}.service"
+  register: ras_unit_file
+
+
+- name: Apply handlers
+  ansible.builtin.meta: flush_handlers
+
+
+- name: Enable and start RAS
   ansible.builtin.systemd:
     name: "ras_{{ ras.ras_port }}"
     enabled: true
-    state: started
-
-- name: Apply handlers
-  meta: flush_handlers
-
-- name: Restart RAS after unit change
-  ansible.builtin.systemd:
-    name: "ras_{{ ras.ras_port }}"
-    state: restarted
-  when: ras_unit.changed
+    state: "{{ 'restarted' if ras_unit.changed else 'started' }}"
+  when:
+    - not ansible_check_mode or ras_unit_file.stat.exists

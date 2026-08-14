@@ -9,18 +9,21 @@
   notify:
     - systemd_reload
 
-- name: Enable and start clusters
+
+- name: Check cluster unit file
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/srv1cv8_{{ cluster.regport }}.service"
+  register: cluster_unit_file
+
+
+- name: Apply handlers
+  ansible.builtin.meta: flush_handlers
+
+
+- name: Enable and start cluster
   ansible.builtin.systemd:
     name: "srv1cv8_{{ cluster.regport }}"
     enabled: true
-    state: started
-
-- name: Apply handlers
-  meta: flush_handlers
-
-
-- name: Restart Cluster after unit change
-  ansible.builtin.systemd:
-    name: "srv1cv8_{{ cluster.regport }}"
-    state: restarted
-  when: cluster_unit.changed
+    state: "{{ 'restarted' if cluster_unit.changed else 'started' }}"
+  when:
+    - not ansible_check_mode or cluster_unit_file.stat.exists
