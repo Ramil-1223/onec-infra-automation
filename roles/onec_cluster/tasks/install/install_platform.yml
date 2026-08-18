@@ -131,7 +131,7 @@
   ansible.builtin.stat:
     path: "{{ onec_platform.install_dir }}/{{ onec_platform.version }}"
   register: onec_platform_installed_after
-  when: not onec_platform_install_required
+  when: onec_platform_install_required
 
 - name: Verify 1C platform installation
   ansible.builtin.assert:
